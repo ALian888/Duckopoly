@@ -1,2 +1,2 @@
 # Duckopoly
-When thinking of a board game, what is the first that comes to mind? Monopoly of course, now what if monopoly exist on the Nexys A7 100T Board. Introducing Duckopoly, a 16 space minature monopoly featuring Hoboken's Stevens Insistute of Technology. 2 Players, with 10 properties and famous corner spaces. 
+When you think of a board game, what is the first one that comes to mind? Monopoly, of course. Now, what if Monopoly existed on a Digilent Nexys A7-100T FPGA board? Introducing Duckopoly, a 16-space miniature Monopoly themed around Hoboken's Stevens Institute of Technology—built for 2 players with 10 ownable campus properties, Chance cards, and classic corner spaces.
