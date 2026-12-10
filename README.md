@@ -15,7 +15,7 @@ When you think of a board game, what is the first one that comes to mind? Monopo
 
 ## Steps to get the Project to Work
 
-How we made .mem files?
+How we made .mem files?  
 We first created our designs for the Duckopoly board, Tillie character, and Atilla character using Canva, making sure to keep the design files 480 by 480 pixels for the board and 40 by 40 pixels for Tillie and Atilla with the background being ##ff00ff (vivid neon pink) to ensure the background is transparent when we place the characters on the board. Then, we converted .png to .mem using [sprite_strip_to_mem created by Michael Gansler](https://github.com/ganz125/sprite_strip_to_mem/blob/main/sprite_strip_to_mem.m). 
 
 ## Inputs and Outputs of Nexys Board
