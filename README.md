@@ -22,7 +22,7 @@ When you think of a board game, what is the first one that comes to mind? Monopo
 ## Process Summary
 
 ## Contributions
-Andy Lian: 
-Jeffrey Ober: 
-Jerson Yang: 
+Andy Lian:  
+Jeffrey Ober:  
+Jerson Yang:  
 
