@@ -39,10 +39,10 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 | **15** | Sotuh Tower | Dark Blue |
 
 ## Necessary Attachments
--**FPGA Board:** Diligent Nexys A7-100T
--**Programming/ Power Cable:** Micro- USB cable connected to `J6` (PROG/UART)
--**Display:** Monitor/TV supporting 640x480 @ 60 Hz VGA input
--**Video Cable:** Standard 15-pin VGA cable (or USB-powered VGA to HDMI adapter)
+- **FPGA Board:** Diligent Nexys A7-100T
+- **Programming/ Power Cable:** Micro- USB cable connected to `J6` (PROG/UART)
+- **Display:** Monitor/TV supporting 640x480 @ 60 Hz VGA input
+- **Video Cable:** Standard 15-pin VGA cable (or USB-powered VGA to HDMI adapter)
 
 
 
@@ -74,7 +74,7 @@ We based `btn_debounce.sv` on the counter-based debouncer from [ChipVerify's Ver
 ## Process Summary
 
 ## Contributions
-Andy Lian:   
-Jeffrey Ober:  
-Jerson Yang: Board & Sprite  
+Andy Lian: FSMD code
+Jeffrey Ober: Full State Machine & Logic
+Jerson Yang: Board & Sprite & Code
 
