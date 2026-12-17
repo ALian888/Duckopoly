@@ -50,8 +50,12 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 **Top-Level Block Diagram:** 
 
 <img width="520" height="321" alt="image" src="https://github.com/user-attachments/assets/9619a530-3c24-4c6b-93fe-f85f1ff70977" />
-# Finite State Machine (FSM)
-**FSM Diagram:** <img width="4778" height="3458" alt="FSM drawio" src="https://github.com/user-attachments/assets/75e3a24a-f1d4-48c2-a61e-995a905fdd13" />
+
+## FSM Diagram
+
+<p align="center">
+   <img width="4778" height="3458" alt="FSM drawio" src="https://github.com/user-attachments/assets/75e3a24a-f1d4-48c2-a61e-995a905fdd13" />
+</p>
 
 
 ## S0 – S1: System Initialization
