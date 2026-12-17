@@ -64,7 +64,7 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 
 - **S1 (Next Turn):** Determines the active player, defaulted to start with Player 1. If the previous player rolled doubles, they roll again; otherwise, the FSM changes player and advances. It connects to S2 for Player 1 or S3 for Player 2.
 
-## S2 – S5: P1/P2 Roll Input and Doubles Tracking
+## S2 – S5: P1/P2 Roll Input and Doubles 
 
 - **S2 / S3 (P1 / P2 Dice Roll):** Acts as the player's first roll and moves the active player. Connects to S4 if the player rolls their first double; otherwise, jumps to S6 after the double counters.
 
