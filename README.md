@@ -128,6 +128,6 @@ We based `btn_debounce.sv` on the counter-based debouncer from [ChipVerify's Ver
 
 
 ## Contributions
-Andy Lian: FSMD code
-Jeffrey Ober: Full State Machine and Logic
+Andy Lian: FSMD code  
+Jeffrey Ober: Full State Machine and Logic  
 Jerson Yang: Board, Sprite, and Code
