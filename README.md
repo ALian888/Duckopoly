@@ -70,7 +70,7 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 
 - **S4 / S5 (Double Counter):** S4 counts as a bonus roll and checks for a second double. If there is one, it advances to S5 instead of jumping to S6. When at S5, triple doubles are assessed. If they have occurred, it connects to S8 to initiate the Go to Jail state; otherwise, it advances to S6 and continues.
 
-## S6 – S9, S12 – S14: Special Tile and Chance Routing
+## S6 – S9, S12 – S14: Special Tiles
 
 - **S6 (GO):** Checks whether the active player has landed on GO. If true, connects to S10 to award money from the bank; otherwise, continues through the FSM to S7.
 
@@ -103,6 +103,7 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 - **S17 (Pay Rent):** Transfers the required rent directly from the active player's balance to the opposing property's owner, rather than to the bank. If the player has sufficient funds, connects to S1; otherwise, connects to S19 and declares bankruptcy.
 
 - **S18 (Purchase Houses):** Allows the player to purchase houses, checking their balance and house inventory. Remains in S18 while additional houses are being purchased, until the player finishes purchasing and connects back to S1 for the next turn.
+
 **Gameplay Photos/Video Demo:**   (((((Reminder to upload)))))
 ## Steps to get the Project to Work
 **What are .mem files and why are they necessary for our project?**  
