@@ -106,6 +106,37 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 
 **Gameplay Photos/Video Demo:**   (((((Reminder to upload)))))
 ## Steps to get the Project to Work
+1. Download the seven source files (.sv), the constraint file (.xdc), and the three memory files (.mem) from this repository.
+2. Create a new Vivado RTL project
+3. Add the source and memory files
+   * board.sv
+   * btn_debounce.sv
+   * duckopoly.sv
+   * gamefsm.sv
+   * gamelogic.sv
+   * tile_rom.sv
+   * vga_controller.sv
+   * attila.mem
+   * duckopoly.mem
+   * tillie.mem
+5. Add the constraint file
+   * duckopoly.xdc
+7. Select the Nexys A7-100T board and click 'Finish'
+8. Run Synthesis
+9. Rum Implementation
+10. Generate Bitstream
+12. Program the Hardware
+    * Connect the Nexys A7 100T board with the micro-usb cable
+    * Click 'Open Hardware Manager' and click 'Open Target' then 'Auto Connect'
+    * Click 'Program Device'
+13. Connect VGA to HDMI adapter
+    * Plug the VGA port of the adapter to the Nexys A7 100T board
+    * Plug the USB cable to a available port on your laptop
+    * Plug in the HDMI port of the adapter with a HDMI cable to your screen of choice (monitor or TV)
+    * You should see the Duckopoly board display if setup correctly
+15. Verify Operation
+    * Click the buttons to see if the game operates as it should.
+
 **What are .mem files and why are they necessary for our project?**  
 When displaying graphics on an FPGA, the circuit can't read standard image files directly. By converting to .mem, it contains hexadecimal or binary color values for every pixel, one address after another.  
 
