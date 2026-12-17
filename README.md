@@ -10,12 +10,12 @@ When you think of a board game, what is the first one that comes to mind? Monopo
 Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a complete 2-player game engine, 20 state Moore Machine, and a real time 640x480 @ 60 Hz VGA graphics pipeline. Player 1 plays as **Attila** and Player 2 plays as **Tillie**.
 
 ## Expected Behavior Description
-- **Players & Economy:** 2 Players( Attila and Tillie) start on **GO** with **$750**. The bank tracks a limited supply of **8 houses** and **3 hotels**
-- **Movement:** `BTNC` rolls two independent 2-faced dice with a 100MHz free-running counter (Moving 2-4 Spaces). Passing **GO** results in **+$50** to the player's balance. Rolling doubles earns extra rolls until the third double, after which the player is sent to **Campus Police**and pays a **$50** fine.
-- **Properties & Building:** The board has 8 campus properties (4 color sets), 2 forms of transportation (Ferry and Lackawanna/Train). Landing on an unowned property would prompt the player with **Buy(`BTNL`)** or **Pass(`BTNR`)**. Landing on their own property would prompt the active player to **Build(`BTNL`)** or **Pass(`BTNR`)** for houses or hotel upgrades.
-- **Chance Cards:** 10 Stevens-themed Chance cards handle bank payout, fines, all-player fees, tile relocation, and paying an opponent.
-- **Live Display:** Left **480x480** region displays the Duckopoly board, player sprites (Attil/Tillie), color-coded ownership bars, and House/Hotel marker. Right **160x480** HUD holds the active turn banner, cash balance, dice values, remaining house/hotels, chance card text, and button prompts.
-- **Win Condition:**  If the active player cannot afford rent or a fine, their cash is set to 0 (To prevent unsigned underflow) and the game enters **Game Over (`S19`)**, displaying the winner until `BTND` restarts the match.
+- **Players & Economy:**  2 Players (Attila and Tillie) start on **GO** with **$750**. The bank tracks a limited supply of **8 houses** and **3 hotels**.
+- **Movement:**  `BTNC` rolls two independent 2-faced dice with a 100MHz free-running counter (Moving 2-4 Spaces). Passing **GO** results in **+$50** to the player's balance. Rolling doubles earns extra rolls until the third double, after which the player is sent to **Campus Police** and pays a **$50** fine.
+- **Properties & Building:**  The board has 8 campus properties (4 color sets), 2 forms of transportation (Ferry and Lackawanna/Train). Landing on an unowned property would prompt the player with **Buy(`BTNL`)** or **Pass(`BTNR`)**. Landing on their own property would prompt the active player to **Build(`BTNL`)** or **Pass(`BTNR`)** for houses or hotel upgrades.
+- **Chance Cards:**  10 Stevens-themed Chance cards handle bank payout, fines, all-player fees, tile relocation, and paying an opponent.
+- **Live Display:**  Left **480x480** region displays the Duckopoly board, player sprites (Attila/Tillie), color-coded ownership bars, and House/Hotel marker. Right **160x480** HUD (Heads-Up Display) holds the active turn banner, cash balance, dice values, remaining house/hotels, chance card text, and button prompts.
+- **Win Condition:**  If the active player cannot afford rent or a fine, their cash is set to 0 (to prevent unsigned underflow) and the game enters **Game Over (`S19`)**, displaying the winner until `BTND` restarts the match.
 
 
 ### 16-Space Board Map (Clockwise from GO)
@@ -110,8 +110,7 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 When displaying graphics on an FPGA, the circuit can't read standard image files directly. By converting to .mem, it contains hexadecimal or binary color values for every pixel, one address after another.  
 
 **How did we make .mem files?**   
-We first created our designs for the Duckopoly board, Tillie character, and Atilla character using Canva, making sure to keep the design files 480 by 480 pixels for the board and 40 by 40 pixels for Tillie and Atilla with the background being ##ff00ff (vivid neon pink) to ensure the background is transparent when we place the characters on the board. Then, we converted .png to .mem using [sprite_strip_to_mem created by Michael Gansler](https://github.com/ganz125/sprite_strip_to_mem/blob/main/sprite_strip_to_mem.m). 
-
+We first created our designs for the Duckopoly board, Tillie character, and Atilla character using Canva, making sure to keep the design files is 480 by 480 pixels for the [board] (https://canva.link/8jsbvm318giov4x) and 40 by 40 pixels for [Tillie and Atilla] (https://canva.link/njidiz8pfcy7656) with the background being ##ff00ff (vivid neon pink) to ensure the background is transparent when we place the characters on the board. Then, we converted .png to .mem using [sprite_strip_to_mem created by Michael Gansler](https://github.com/ganz125/sprite_strip_to_mem/blob/main/sprite_strip_to_mem.m). 
 
 **What is button debouncing and why is it necessary for our project?**   
 When you press a physical pushbutton on an FPGA board, the metal contacts inside bounce for several milliseconds before settling. Since our Nexys A7 runs at 100 MHz, the circuit would misread a single press as dozens of separate presses, causing dice to roll multiple times or states to skip. Debouncing filters out that noise so every button press registers as exactly one clean action.  
@@ -119,14 +118,16 @@ When you press a physical pushbutton on an FPGA board, the metal contacts inside
 **How did we make our debouncer?**   
 We based `btn_debounce.sv` on the counter-based debouncer from [ChipVerify's Verilog Debounce Circuit](https://chipverify.com/verilog/verilog-debounce-circuit), adapting it to SystemVerilog for our 100 MHz clock. Each button input (`BTNC`, `BTNL`, `BTNR`, and `BTND`) passes through a 2-flip-flop synchronizer and a 20 ms stability counter (2,000,000 clock cycles), followed by a rising-edge detector that sends a single-cycle pulse to the game engine.
 
-## Inputs and Outputs of Nexys Board
+## Inputs and Outputs of Nexys Board  
 
-## The Code
 
-## Process Summary
+## The Code  
+
+
+## Process Summary  
+
 
 ## Contributions
 Andy Lian: FSMD code
-Jeffrey Ober: Full State Machine & Logic
-Jerson Yang: Board & Sprite & Code
-
+Jeffrey Ober: Full State Machine and Logic
+Jerson Yang: Board, Sprite, and Code
