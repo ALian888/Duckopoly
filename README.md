@@ -13,7 +13,7 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 - **Players & Economy:**  2 Players (Attila and Tillie) start on **GO** with **$750**. The bank tracks a limited supply of **8 houses** and **3 hotels**.
 - **Movement:**  `BTNC` rolls two independent 2-faced dice with a 100MHz free-running counter (Moving 2-4 Spaces). Passing **GO** results in **+$50** to the player's balance. Rolling doubles earns extra rolls until the third double, after which the player is sent to **Campus Police** and pays a **$50** fine.
 - **Properties & Building:**  The board has 8 campus properties (4 color sets), 2 forms of transportation (Ferry and Lackawanna/Train). Landing on an unowned property would prompt the player with **Buy(`BTNL`)** or **Pass(`BTNR`)**. Landing on their own property would prompt the active player to **Build(`BTNL`)** or **Pass(`BTNR`)** for houses or hotel upgrades.
-- **Chance Cards:**  10 Stevens-themed Chance cards handle bank payout, fines, all-player fees, tile relocation, and paying an opponent.
+- **Chance Cards:**  10 Stevens-themed Chance cards handle bank payout, fines, all-player fees, tile relocation, and collecting $10 from an opponent.
 - **Live Display:**  Left **480x480** region displays the Duckopoly board, player sprites (Attila/Tillie), color-coded ownership bars, and House/Hotel marker. Right **160x480** HUD (Heads-Up Display) holds the active turn banner, cash balance, dice values, remaining house/hotels, chance card text, and button prompts.
 - **Win Condition:**  If the active player cannot afford rent or a fine, their cash is set to 0 (to prevent unsigned underflow) and the game enters **Game Over (`S19`)**, displaying the winner until `BTND` restarts the match.
 
@@ -29,17 +29,17 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 | **5** | Edwin A. Stevens | Light Blue |
 | **6** | Ferry | Transit |
 | **7** | Babbio | Light  Blue |
-| **8** | Free Barking | Corner |
+| **8** | Free Parking | Corner |
 | **9** | Pierce Dining Hall | Orange |
 | **10** | Chance | Event |
 | **11** | Samuel C. Williams Library | Orange |
 | **12** | Go to Campus Police | Corner |
 | **13** | North Tower | Dark Blue |
-| **14** | Lackawana | Transit |
-| **15** | Sotuh Tower | Dark Blue |
+| **14** | Lackawanna | Transit |
+| **15** | South Tower | Dark Blue |
 
 ## Necessary Attachments
-- **FPGA Board:** Diligent Nexys A7-100T
+- **FPGA Board:** Digilent Nexys A7-100T
 - **Programming/ Power Cable:** Micro- USB cable connected to `J6` (PROG/UART)
 - **Display:** Monitor/TV supporting 640x480 @ 60 Hz VGA input
 - **Video Cable:** Standard 15-pin VGA cable (or USB-powered VGA to HDMI adapter)
@@ -117,13 +117,13 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
    * `tile_rom.sv`
    * `vga_controller.sv`
    * `attila.mem`
-   * `duckopoly.mem`
+   * `duckopoly_bg.mem`
    * `tillie.mem`
 5. Add the constraint file
    * `duckopoly.xdc`
 7. Select the Nexys A7-100T board and click 'Finish'
 8. Run Synthesis
-9. Rum Implementation
+9. Run Implementation
 10. Generate Bitstream
 12. Program the Hardware
     * Connect the Nexys A7 100T board with the micro-usb cable
@@ -141,7 +141,7 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 When displaying graphics on an FPGA, the circuit can't read standard image files directly. By converting to .mem, it contains hexadecimal or binary color values for every pixel, one address after another.  
 
 **How did we make .mem files?**   
-We first created our designs for the Duckopoly board, Tillie character, and Atilla character using Canva, making sure to keep the design files is 480 by 480 pixels for the [board](https://canva.link/8jsbvm318giov4x) and 40 by 40 pixels for [Tillie and Atilla](https://canva.link/njidiz8pfcy7656) with the background being ##ff00ff (vivid neon pink) to ensure the background is transparent when we place the characters on the board. Then, we converted .png to .mem using [sprite_strip_to_mem created by Michael Gansler](https://github.com/ganz125/sprite_strip_to_mem/blob/main/sprite_strip_to_mem.m). 
+We first created our designs for the Duckopoly board, Tillie character, and Attila character using Canva, making sure to keep the design files is 480 by 480 pixels for the [board](https://canva.link/8jsbvm318giov4x) and 40 by 40 pixels for [Tillie and Atilla](https://canva.link/njidiz8pfcy7656) with the background being #FF00FF (vivid neon pink) to ensure the background is transparent when we place the characters on the board. Then, we converted .png to .mem using [sprite_strip_to_mem created by Michael Gansler](https://github.com/ganz125/sprite_strip_to_mem/blob/main/sprite_strip_to_mem.m). 
 
 **What is button debouncing and why is it necessary for our project?**   
 When you press a physical pushbutton on an FPGA board, the metal contacts inside bounce for several milliseconds before settling. Since our Nexys A7 runs at 100 MHz, the circuit would misread a single press as dozens of separate presses, causing dice to roll multiple times or states to skip. Debouncing filters out that noise so every button press registers as exactly one clean action.  
@@ -183,7 +183,7 @@ Every pin we use on the Nexys A7-100T is mapped in `duckopoly.xdc`:
 * **Split the project into modules on one clock:** We broke the FSM, game logic, board/Chance data, button debouncing, and VGA graphics into separate .sv files and wired them together in duckopoly.sv on the board's single 100 MHz clock. Instead of creating extra clocks, the FSM uses step_en to pause while waiting on a button, and the VGA controller ticks once every 4 cycles (pix_en).
 * **Lined up the graphics and sprites:** board.sv reads the board and duck .mem images pixel by pixel from memory. Because that read takes one clock cycle, we delayed hsync and vsync by a cycle in duckopoly.sv so the picture wouldn't shift, and filtered out the pink background so Attila and Tillie didn't have outlines around them.
 * **Matched the overlays and built the HUD:** We lined up the coordinates so player sprites, owner bars, and house/hotel markers sit in the right spots on duckopoly_bg.mem, then built the right-hand HUD with a built-in pixel font for cash, dice, bank supply, Chance cards, and button prompts.
-*** Handled gameplay edge cases:** In gamelogic.sv, we made sure landing on GO doesn't pay $50 twice, returned 2 houses to the bank when upgrading to a hotel, and capped balances at $0 when a player runs out of cash so numbers never wrap around.
+* ** Handled gameplay edge cases:** In gamelogic.sv, we made sure landing on GO doesn't pay $50 twice, returned 2 houses to the bank when upgrading to a hotel, and capped balances at $0 when a player runs out of cash so numbers never wrap around.
 * **Debugged live with the LEDs:** We wired the current state, active player, and Z output to led[6:0] so we could watch the FSM update right on the Nexys A7 while testing on the monitor.
 
 ## Contributions
