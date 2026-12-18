@@ -13,10 +13,10 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 
 ## Expected Behavior Description
 - **Players & Economy:**  2 Players (Attila and Tillie) start on **GO** with **$750**. The bank tracks a limited supply of **8 houses** and **3 hotels**.
-- **Movement:**  `BTNC` rolls two independent 2-faced dice with a 100MHz free-running counter (Moving 2-4 Spaces). Passing **GO** results in **+$50** to the player's balance. Rolling doubles earns extra rolls until the third double, after which the player is sent to **Campus Police** and pays a **$50** fine.
-- **Properties & Buildings:**  The board has 8 campus properties (4 color sets), 2 forms of transportation (Ferry and Lackawanna/Train). Landing on an unowned property would prompt the player with **Buy(`BTNL`)** or **Pass(`BTNR`)**. Landing on their own property would prompt the active player to **Build(`BTNL`)** or **Pass(`BTNR`)** for houses or hotel upgrades.
-- **Chance Cards:**  10 Stevens-themed Chance cards handle bank payout, fines, all-player fees, tile relocation, and collecting $10 from an opponent.
-- **Live Display:**  Left **480x480** region displays the Duckopoly board, player sprites (Attila/Tillie), color-coded ownership bars, and House/Hotel marker. Right **160x480** HUD (Heads-Up Display) holds the active turn banner, cash balance, dice values, remaining house/hotels, chance card text, and button prompts.
+- **Movement:**  `BTNC` rolls two independent 2-faced dice with a 100 MHz free-running counter (Moving 2-4 Spaces). Passing **GO** results in **+$50** to the player's balance. Rolling doubles earns extra rolls until the third double, after which the player is sent to **Campus Police** and pays a **$50** fine.
+- **Properties & Buildings:**  The board has 8 campus properties (4 color sets) and 2 forms of transportation (Ferry and Lackawanna/Train). Landing on an unowned property would prompt the player with **Buy(`BTNL`)** or **Pass(`BTNR`)**. Landing on their own property prompts the active player to **Build(`BTNL`)** or **Pass(`BTNR`)** for houses or hotel upgrades.
+- **Chance Cards:**  10 Stevens-themed Chance cards handle bank payouts, fines, all-player fees, tile relocation, and collecting $10 from an opponent.
+- **Live Display:**  Left **480x480** region displays the Duckopoly board, player sprites (Attila/Tillie), color-coded ownership bars, and House/Hotel markers. Right **160x480** HUD (Heads-Up Display) holds the active turn banner, cash balance, dice values, remaining houses/hotels, chance card text, and button prompts.
 - **Win Condition:**  If the active player cannot afford rent or a fine, their cash is set to 0 (to prevent unsigned underflow) and the game enters **Game Over (`S19`)**, displaying the winner until `BTND` restarts the match.
 
 
@@ -27,13 +27,13 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 | **1** | Palmer Hall | Brown |
 | **2** | Chance Space | Event |
 | **3** | Jonas Hall | Brown |
-| **4** | Campus Police/ Just Visiting | Corner |
+| **4** | Campus Police / Just Visiting | Corner |
 | **5** | Edwin A. Stevens | Light Blue |
 | **6** | Ferry | Transit |
-| **7** | Babbio | Light  Blue |
+| **7** | Babbio | Light Blue |
 | **8** | Free Parking | Corner |
 | **9** | Pierce Dining Hall | Orange |
-| **10** | Chance | Event |
+| **10** | Chance Space| Event |
 | **11** | Samuel C. Williams Library | Orange |
 | **12** | Go to Campus Police | Corner |
 | **13** | North Tower | Dark Blue |
@@ -42,7 +42,7 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 
 ## Necessary Attachments
 - **FPGA Board:** Digilent Nexys A7-100T
-- **Programming/ Power Cable:** Micro- USB cable connected to `J6` (PROG/UART)
+- **Programming/ Power Cable:** Micro-USB cable connected to `J6` (PROG/UART)
 - **Display:** Monitor/TV supporting 640x480 @ 60 Hz VGA input
 - **Video Cable:** Standard 15-pin VGA cable (or USB-powered VGA to HDMI adapter)
 
@@ -106,7 +106,7 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 
 - **S18 (Purchase Houses):** Allows the player to purchase houses, checking their balance and house inventory. Remains in `S18` while additional houses are being purchased, until the player finishes purchasing and connects back to `S1` for the next turn.
 
-**Gameplay Photos/Video Demo:**   
+## Gameplay Demo & Game Rules:
 [![Duckopoly Demo Video](https://img.youtube.com/vi/JfJdQ7t1LEk/0.jpg)](https://www.youtube.com/watch?v=JfJdQ7t1LEk)  
 
 **Spreadsheet /  `Duckopoly.xlsx`:** https://docs.google.com/spreadsheets/d/1ohP8imXbnn9C8XLemDyuhZm3Gn4PWqDPX1gPGe6j5ys/edit?usp=sharing
@@ -147,7 +147,7 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 When displaying graphics on an FPGA, the circuit can't read standard image files directly. By converting to .mem, the file contains hexadecimal or binary color values for every pixel, one address after another.  
 
 **How did we make .mem files?**   
-We first created our designs for the Duckopoly board, Tillie character, and Attila character using Canva, making sure to keep the design files are 480 by 480 pixels for the [board](https://canva.link/8jsbvm318giov4x) and 40 by 40 pixels for [Tillie and Attila](https://canva.link/njidiz8pfcy7656) with the background being #FF00FF (vivid neon pink) to ensure the background is transparent when we place the characters on the board. Then, we converted .png to .mem using [sprite_strip_to_mem created by Michael Gansler](https://github.com/ganz125/sprite_strip_to_mem/blob/main/sprite_strip_to_mem.m). 
+We first created our designs for the Duckopoly board, Tillie character, and Attila character using Canva, making sure the design files are 480 by 480 pixels for the [board](https://canva.link/8jsbvm318giov4x) and 40 by 40 pixels for [Tillie and Attila](https://canva.link/njidiz8pfcy7656) with the background being #FF00FF (vivid neon pink) to ensure the background is transparent when we place the characters on the board. Then, we converted .png to .mem using [sprite_strip_to_mem created by Michael Gansler](https://github.com/ganz125/sprite_strip_to_mem/blob/main/sprite_strip_to_mem.m). 
 
 **What is button debouncing and why is it necessary for our project?**   
 When you press a physical pushbutton on an FPGA board, the metal contacts inside bounce for several milliseconds before settling. Since our Nexys A7 runs at 100 MHz, the circuit would misread a single press as dozens of separate presses, causing dice to roll multiple times or states to skip. Debouncing filters out that noise so every button press registers as exactly one clean action.  
@@ -210,8 +210,8 @@ External tools and starter code we adapted:
   * **Screen shift from memory read timing:** Reading the board `.mem` image takes one clock cycle, which threw off alignment—we fixed it by delaying `hsync` and `vsync` by one cycle in `duckopoly.sv`.
   * **Pink outlines around sprites:** Exporting the sprites from Canva left slightly off-magenta edge pixels around Attila and Tillie, so we expanded the transparency check in `board.sv` to ignore those extra pink halo values too.
   * **Cash & GO edge cases:** Made sure landing directly on GO didn't pay `$50` twice, returned 2 houses to the bank when upgrading to a hotel, and capped balances at `$0` so unsigned numbers couldn't wrap around.
-  * **Doubles skipping property & house purchases**: During initial testing, when players rolled doubles and landed on unowned property, the game skipped the prompt to buy the property or place houses and went into the extra turn; this was fixed by adding registers for extra turns to the sequential datapath in `gamelogic.sv` (`extra_roll` & `doubles_cnt`). Now, for the 1st and 2nd doubles, the game properly resolves the property prompt/state before granting the extra roll. Additionally, with `doubles_cnt`, a third consecutive double sends the player to Campus Police.
-* **Debugging with LEDs:** `led[4:0]` (right to left on the Nexys A7-100T) are mapped to the 20-state FSM (`S0` - `S19`) in 5-bit binary; `led[5]` indicates which player's turn it is (0 [off] indicates player 1, and  1 [on] indicates player 2), and `led[6]` displays the Moore output Z (`1` during balance-changing states).
+  * **Doubles skipping property & house purchases:** During initial testing, when players rolled doubles and landed on unowned property, the game skipped the prompt to buy the property or place houses and went into the extra turn; this was fixed by adding registers for extra turns to the sequential datapath in `gamelogic.sv` (`extra_roll` & `doubles_cnt`). Now, for the 1st and 2nd doubles, the game properly resolves the property prompt/state before granting the extra roll. Additionally, with `doubles_cnt`, a third consecutive double sends the player to Campus Police.
+* **Debugging with LEDs:** `led[4:0]` (right to left on the Nexys A7-100T) are mapped to the 20-state FSM (`S0` - `S19`) in 5-bit binary; `led[5]` indicates which player's turn it is (0 [off] indicates player 1, and  1 [on] indicates player 2), and `led[6]` displays the Moore output `Z` (`1` during balance-changing states).
 
   
 
