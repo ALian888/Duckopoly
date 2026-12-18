@@ -135,7 +135,7 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
     * Click 'Program Device'
 13. Connect VGA to HDMI adapter
     * Plug the VGA port of the adapter to the Nexys A7 100T board
-    * Plug the USB cable to a available port on your laptop
+    * Plug the USB cable to an available port on your laptop
     * Plug in the HDMI port of the adapter with a HDMI cable to your screen of choice (monitor or TV)
     * You should see the Duckopoly board display if setup correctly
 15. Verify Operation
@@ -145,7 +145,7 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 When displaying graphics on an FPGA, the circuit can't read standard image files directly. By converting to .mem, it contains hexadecimal or binary color values for every pixel, one address after another.  
 
 **How did we make .mem files?**   
-We first created our designs for the Duckopoly board, Tillie character, and Attila character using Canva, making sure to keep the design files is 480 by 480 pixels for the [board](https://canva.link/8jsbvm318giov4x) and 40 by 40 pixels for [Tillie and Atilla](https://canva.link/njidiz8pfcy7656) with the background being #FF00FF (vivid neon pink) to ensure the background is transparent when we place the characters on the board. Then, we converted .png to .mem using [sprite_strip_to_mem created by Michael Gansler](https://github.com/ganz125/sprite_strip_to_mem/blob/main/sprite_strip_to_mem.m). 
+We first created our designs for the Duckopoly board, Tillie character, and Attila character using Canva, making sure to keep the design files are 480 by 480 pixels for the [board](https://canva.link/8jsbvm318giov4x) and 40 by 40 pixels for [Tillie and Attila](https://canva.link/njidiz8pfcy7656) with the background being #FF00FF (vivid neon pink) to ensure the background is transparent when we place the characters on the board. Then, we converted .png to .mem using [sprite_strip_to_mem created by Michael Gansler](https://github.com/ganz125/sprite_strip_to_mem/blob/main/sprite_strip_to_mem.m). 
 
 **What is button debouncing and why is it necessary for our project?**   
 When you press a physical pushbutton on an FPGA board, the metal contacts inside bounce for several milliseconds before settling. Since our Nexys A7 runs at 100 MHz, the circuit would misread a single press as dozens of separate presses, causing dice to roll multiple times or states to skip. Debouncing filters out that noise so every button press registers as exactly one clean action.  
@@ -194,13 +194,6 @@ External tools and starter code we adapted:
 * `tile_rom.sv`: Works like a lookup sheet for the board. Given a tile or Chance card ID, it outputs whether the space is a property/corner/Chance tile, its matching color partner, prices and rents, or what a Chance card does (earn, pay, go to jail, charge both players, take from the opponent, or move).
 * `vga_controller.sv`: Handles the timing for the 640×480 screen (~60 Hz) and keeps track of which (x, y) pixel is currently being drawn. It steps pixels every 4 clock cycles (25 MHz) so the whole project stays on the single 100 MHz clock.
 * `board.sv`: Creates the visual graphics for the game. On the left 480×480 side, it loads the board and Attila/Tillie .mem images from memory, strips out the pink background around the sprites, and layers on player owner bars and house/hotel markers. On the right 160×480 side, it builds the HUD (turn banner, prompts, cash totals, dice, house/hotel supply, Chance card readout, and controls legend) using a built-in pixel font.
-
-## Process Summary  
-* **Split the project into modules on one clock:** We broke the FSM, game logic, board/Chance data, button debouncing, and VGA graphics into separate .sv files and wired them together in duckopoly.sv on the board's single 100 MHz clock. Instead of creating extra clocks, the FSM uses step_en to pause while waiting on a button, and the VGA controller ticks once every 4 cycles (pix_en).
-* **Lined up the graphics and sprites:** board.sv reads the board and duck .mem images pixel by pixel from memory. Because that read takes one clock cycle, we delayed hsync and vsync by a cycle in duckopoly.sv so the picture wouldn't shift, and filtered out the pink background so Attila and Tillie didn't have outlines around them.
-* **Matched the overlays and built the HUD:** We lined up the coordinates so player sprites, owner bars, and house/hotel markers sit in the right spots on duckopoly_bg.mem, then built the right-hand HUD with a built-in pixel font for cash, dice, bank supply, Chance cards, and button prompts.
-* ** Handled gameplay edge cases:** In gamelogic.sv, we made sure landing on GO doesn't pay $50 twice, returned 2 houses to the bank when upgrading to a hotel, and capped balances at $0 when a player runs out of cash so numbers never wrap around.
-* **Debugged live with the LEDs:** We wired the current state, active player, and Z output to led[6:0] so we could watch the FSM update right on the Nexys A7 while testing on the monitor.
 
 ## Process Summary
 
