@@ -109,18 +109,18 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 1. Download the seven source files (.sv), the constraint file (.xdc), and the three memory files (.mem) from this repository.
 2. Create a new Vivado RTL project
 3. Add the source and memory files
-   * board.sv
-   * btn_debounce.sv
-   * duckopoly.sv
-   * gamefsm.sv
-   * gamelogic.sv
-   * tile_rom.sv
-   * vga_controller.sv
-   * attila.mem
-   * duckopoly.mem
-   * tillie.mem
+   * `board.sv`
+   * `btn_debounce.sv`
+   * `duckopoly.sv`
+   * `gamefsm.sv`
+   * `gamelogic.sv`
+   * `tile_rom.sv`
+   * `vga_controller.sv`
+   * `attila.mem`
+   * `duckopoly.mem`
+   * `tillie.mem`
 5. Add the constraint file
-   * duckopoly.xdc
+   * `duckopoly.xdc`
 7. Select the Nexys A7-100T board and click 'Finish'
 8. Run Synthesis
 9. Rum Implementation
@@ -150,10 +150,34 @@ When you press a physical pushbutton on an FPGA board, the metal contacts inside
 We based `btn_debounce.sv` on the counter-based debouncer from [ChipVerify's Verilog Debounce Circuit](https://chipverify.com/verilog/verilog-debounce-circuit), adapting it to SystemVerilog for our 100 MHz clock. Each button input (`BTNC`, `BTNL`, `BTNR`, and `BTND`) passes through a 2-flip-flop synchronizer and a 20 ms stability counter (2,000,000 clock cycles), followed by a rising-edge detector that sends a single-cycle pulse to the game engine.
 
 ## Inputs and Outputs of Nexys Board  
+Every pin we use on the Nexys A7-100T is mapped in `duckopoly.xdc`:
 
+| Port | In/Out | Pin(s) | Function |
+| :--- | :---: | :--- | :--- |
+| `clk_100m` | In | `E3` | Board's 100 MHz clock |
+| `cpu_resetn` | In | `C12` | Reset button (back to Start, `S0`) |
+| `btnc` | In | `N17` | Center button — roll dice |
+| `btnl` | In | `P17` | Left button — buy property or build house/hotel |
+| `btnr` | In | `M17` | Right button — pass or stop building |
+| `btnd` | In | `P18` | Down button — start or restart after Game Over |
+| `led[4:0]` | Out | `H17`, `K15`, `J13`, `N14`, `R18` | Current FSM state (`S0`–`S19`) in binary |
+| `led[5]` | Out | `V17` | Current turn (off = P1 Attila, on = P2 Tillie) |
+| `led[6]` | Out | `U17` | Lights up when cash can change (`Z = 1`) |
+| `vga_r[3:0]` | Out | `A3`, `B4`, `C5`, `A4` | 4-bit VGA Red |
+| `vga_g[3:0]` | Out | `C6`, `A5`, `B6`, `A6` | 4-bit VGA Green |
+| `vga_b[3:0]` | Out | `B7`, `C7`, `D7`, `D8` | 4-bit VGA Blue |
+| `vga_hs` / `vga_vs` | Out | `B11` / `B12` | VGA horizontal and vertical sync |
+
+> Note: `btnd` is labeled `D:RST` on the screen, though it's just for starting at `S0` and restarting after Game Over (`S19`), while `cpu_resetn` (`C12`) is the actual mid-game reset.
 
 ## The Code  
-
+* `duckopoly.sv`: The top-level file that connects all the other modules together. It lines up the VGA sync signals with the board graphics and routes the current state, active player, and Z output to the board's LEDs (led[6:0]) for easy debugging.
+* `btn_debounce.sv`: Cleans up each of the four pushbuttons (btnc, btnl, btnr, btnd) with a 20 ms wait so every physical press sends just one clean pulse into the game instead of triggering multiple times.
+* `gamefsm.sv`: Runs the 20-state game flow (S0–S19). It uses a step_en signal to pause whenever the game is waiting on a player to press a button, and sets Z = 1 only during states where someone's cash changes (S10, S11, S16, S17, S18).
+* `gamelogic.sv`: Does the math and tracks game data—player positions, cash, property owners, houses, and hotels. It also rolls the dice and picks Chance cards with fast-running counters, makes sure landing on GO doesn't pay you twice, puts 2 houses back in the bank when upgrading to a hotel, and caps balances at $0.
+* `tile_rom.sv`: Works like a lookup sheet for the board. Given a tile or Chance card ID, it outputs whether the space is a property/corner/Chance tile, its matching color partner, prices and rents, or what a Chance card does (earn, pay, go to jail, charge both players, take from the opponent, or move).
+* `vga_controller.sv`: Handles the timing for the 640×480 screen (~60 Hz) and keeps track of which (x, y) pixel is currently being drawn. It steps pixels every 4 clock cycles (25 MHz) so the whole project stays on the single 100 MHz clock.
+* `board.sv`: Creates the visual graphics for the game. On the left 480×480 side, it loads the board and Attila/Tillie .mem images from memory, strips out the pink background around the sprites, and layers on player owner bars and house/hotel markers. On the right 160×480 side, it builds the HUD (turn banner, prompts, cash totals, dice, house/hotel supply, Chance card readout, and controls legend) using a built-in pixel font.
 
 ## Process Summary  
 
