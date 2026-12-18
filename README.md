@@ -106,8 +106,10 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 
 - **S18 (Purchase Houses):** Allows the player to purchase houses, checking their balance and house inventory. Remains in S18 while additional houses are being purchased, until the player finishes purchasing and connects back to S1 for the next turn.
 
-**Gameplay Photos/Video Demo:**   (((((Reminder to upload)))))
-[![Duckopoly Demo Video](https://img.youtube.com/vi/VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=VIDEO_ID)  
+**Gameplay Photos/Video Demo:**   
+[![Duckopoly Demo Video](https://img.youtube.com/vi/JfJdQ7t1LEk/0.jpg)](https://www.youtube.com/watch?v=JfJdQ7t1LEk)  
+
+**Spreadsheet /  `Duckopoly.xlsx`:** https://docs.google.com/spreadsheets/d/1ohP8imXbnn9C8XLemDyuhZm3Gn4PWqDPX1gPGe6j5ys/edit?usp=sharing
 
 ## Steps to get the Project to Work
 1. Download the seven source files (.sv), the constraint file (.xdc), and the three memory files (.mem) from this repository.
