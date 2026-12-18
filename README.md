@@ -8,6 +8,8 @@ We pledge our honor that we have abided by the Stevens Honor System.
 When you think of a board game, what is the first one that comes to mind? Monopoly, of course. Now, what if Monopoly existed on a Digilent Nexys A7-100T FPGA board? Introducing Duckopoly, a 16-space miniature Monopoly game themed around Hoboken's Stevens Institute of Technology built for 2 players with 10 ownable campus properties, Chance cards, and classic corner spaces.
 
 Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a complete 2-player game engine, 20 state Moore Machine, and a real time 640x480 @ 60 Hz VGA graphics pipeline. Player 1 plays as **Attila** and Player 2 plays as **Tillie**.
+<img width="3256" height="2319" alt="CPE 487 Final Presentation - Duckopoly" src="https://github.com/user-attachments/assets/40a22195-93b1-45d8-80d7-aa89b02cf61b" />
+
 
 ## Expected Behavior Description
 - **Players & Economy:**  2 Players (Attila and Tillie) start on **GO** with **$750**. The bank tracks a limited supply of **8 houses** and **3 hotels**.
@@ -105,6 +107,8 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 - **S18 (Purchase Houses):** Allows the player to purchase houses, checking their balance and house inventory. Remains in S18 while additional houses are being purchased, until the player finishes purchasing and connects back to S1 for the next turn.
 
 **Gameplay Photos/Video Demo:**   (((((Reminder to upload)))))
+[![Duckopoly Demo Video](https://img.youtube.com/vi/VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=VIDEO_ID)  
+
 ## Steps to get the Project to Work
 1. Download the seven source files (.sv), the constraint file (.xdc), and the three memory files (.mem) from this repository.
 2. Create a new Vivado RTL project
@@ -168,7 +172,19 @@ Every pin we use on the Nexys A7-100T is mapped in `duckopoly.xdc`:
 | `vga_b[3:0]` | Out | `B7`, `C7`, `D7`, `D8` | 4-bit VGA Blue |
 | `vga_hs` / `vga_vs` | Out | `B11` / `B12` | VGA horizontal and vertical sync |
 
-> Note: `btnd` is labeled `D:RST` on the screen, though it's just for starting at `S0` and restarting after Game Over (`S19`), while `cpu_resetn` (`C12`) is the actual mid-game reset.
+> Note: `btnd` is labeled `D:RST` on the screen, though it's just for starting at `S0` and restarting after Game Over (`S19`), while `cpu_resetn` (`C12`) is the actual mid-game reset.  
+
+<img width="787" height="476" alt="image" src="https://github.com/user-attachments/assets/fef65d87-d798-4e1d-93c6-a15bcc14f1a7" />
+
+## Modifications (Starter Code vs. Built from Scratch)
+
+We built the Duckopoly game engine, board logic, and VGA display from scratch for the Nexys A7-100T (`duckopoly.sv`, `gamefsm.sv`, `gamelogic.sv`, `tile_rom.sv`, `vga_controller.sv`, `board.sv`, and `duckopoly.xdc`).
+
+External tools and starter code we adapted:
+* **`btn_debounce.sv` (adapted from [ChipVerify's Verilog Debounce Circuit](https://chipverify.com/verilog/verilog-debounce-circuit)):** Converted their counter-based debouncer from Verilog to SystemVerilog, tuned the counter to 20 ms at 100 MHz (`2,000,000` cycles) with a 2-flip-flop synchronizer and single-cycle edge detector, and instantiated it for all four game buttons (`btnc`, `btnl`, `btnr`, `btnd`).
+* **`.mem` graphics workflow (using [`sprite_strip_to_mem.m`](https://github.com/ganz125/sprite_strip_to_mem/blob/main/sprite_strip_to_mem.m) by Michael Gansler):** Used this MATLAB tool to turn our custom Canva PNGs into 6-bit (64-color) binary `.mem` files that load with `$readmemb()` in `board.sv`.
+* **Board I/O additions:** Set up all custom pin mappings in `duckopoly.xdc`: adding four action buttons plus reset (`btnc`, `btnl`, `btnr`, `btnd`, `cpu_resetn`), 7 debug LEDs (`led[6:0]`), and the 12-bit VGA output.  
+
 
 ## The Code  
 * `duckopoly.sv`: The top-level file that connects all the other modules together. It lines up the VGA sync signals with the board graphics and routes the current state, active player, and Z output to the board's LEDs (led[6:0]) for easy debugging.
@@ -186,7 +202,24 @@ Every pin we use on the Nexys A7-100T is mapped in `duckopoly.xdc`:
 * ** Handled gameplay edge cases:** In gamelogic.sv, we made sure landing on GO doesn't pay $50 twice, returned 2 houses to the bank when upgrading to a hotel, and capped balances at $0 when a player runs out of cash so numbers never wrap around.
 * **Debugged live with the LEDs:** We wired the current state, active player, and Z output to led[6:0] so we could watch the FSM update right on the Nexys A7 while testing on the monitor.
 
+## Process Summary
+
+* **Split into modules on one clock:** We separated the FSM, game logic, board/Chance data, button debouncing, and VGA rendering into their own `.sv` files and connected them in `duckopoly.sv` on the single 100 MHz clock.
+* **Timeline:**
+  * Week 1: Planned board rules, 16-space map, and FSM diagram (`S0`–`S19`)
+  * Week 2: Built `gamefsm.sv`, `tile_rom.sv`, `gamelogic.sv`, and `btn_debounce.sv`
+  * Week 3: Designed the Canva board and Attila/Tillie sprites, converted them to `.mem`, and built `vga_controller.sv` + `board.sv`
+  * Week 4: Hooked everything up on the Nexys A7-100T, tested gameplay, and finished the demo/README
+* **Difficulties & Fixes:**
+  * **Screen shift from memory read timing:** Reading the board `.mem` image takes one clock cycle, which threw off alignment—we fixed it by delaying `hsync` and `vsync` by one cycle in `duckopoly.sv`.
+  * **Pink outlines around sprites:** Exporting the sprites from Canva left slightly off-magenta edge pixels around Attila and Tillie, so we expanded the transparency check in `board.sv` to ignore those extra pink halo values too.
+  * **Cash & GO edge cases:** Made sure landing directly on GO didn't pay `$50` twice, returned 2 houses to the bank when upgrading to a hotel, and capped balances at `$0` so unsigned numbers couldn't wrap around.
+* **Debugging with LEDs:** Wired the current state, turn, and `Z` output to `led[6:0]` so we could check FSM transitions directly on the board while playing.
+
 ## Contributions
-Andy Lian: FSMD code  
-Jeffrey Ober: Full State Machine and Logic  
-Jerson Yang: Board, Sprite, and Code
+* **Andy Lian:** FSMD structure, HUD (`board.sv`), and `gamefsm.sv`
+* **Jeffrey Ober:** Full 20-state FSM diagram and game logic (`gamelogic.sv` / `tile_rom.sv`)
+* **Jerson Yang:** Board and sprite artwork (`.mem` assets) and `board.sv`
+
+## GenAI Disclosure
+We used generative AI to help review our code structure, troubleshoot issues during development, and format/simplify sections of this `README.md`. All code integration, hardware testing, artwork, and final write-up edits were done and verified by our team.
