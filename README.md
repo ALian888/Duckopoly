@@ -180,7 +180,11 @@ Every pin we use on the Nexys A7-100T is mapped in `duckopoly.xdc`:
 * `board.sv`: Creates the visual graphics for the game. On the left 480×480 side, it loads the board and Attila/Tillie .mem images from memory, strips out the pink background around the sprites, and layers on player owner bars and house/hotel markers. On the right 160×480 side, it builds the HUD (turn banner, prompts, cash totals, dice, house/hotel supply, Chance card readout, and controls legend) using a built-in pixel font.
 
 ## Process Summary  
-
+* **Split the project into modules on one clock:** We broke the FSM, game logic, board/Chance data, button debouncing, and VGA graphics into separate .sv files and wired them together in duckopoly.sv on the board's single 100 MHz clock. Instead of creating extra clocks, the FSM uses step_en to pause while waiting on a button, and the VGA controller ticks once every 4 cycles (pix_en).
+* **Lined up the graphics and sprites:** board.sv reads the board and duck .mem images pixel by pixel from memory. Because that read takes one clock cycle, we delayed hsync and vsync by a cycle in duckopoly.sv so the picture wouldn't shift, and filtered out the pink background so Attila and Tillie didn't have outlines around them.
+* **Matched the overlays and built the HUD:** We lined up the coordinates so player sprites, owner bars, and house/hotel markers sit in the right spots on duckopoly_bg.mem, then built the right-hand HUD with a built-in pixel font for cash, dice, bank supply, Chance cards, and button prompts.
+*** Handled gameplay edge cases:** In gamelogic.sv, we made sure landing on GO doesn't pay $50 twice, returned 2 houses to the bank when upgrading to a hotel, and capped balances at $0 when a player runs out of cash so numbers never wrap around.
+* **Debugged live with the LEDs:** We wired the current state, active player, and Z output to led[6:0] so we could watch the FSM update right on the Nexys A7 while testing on the monitor.
 
 ## Contributions
 Andy Lian: FSMD code  
