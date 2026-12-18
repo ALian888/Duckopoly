@@ -5,16 +5,16 @@ Andy Lian, Jeffrey Ober, Jerson Yang
 We pledge our honor that we have abided by the Stevens Honor System.
 
 ## Project Overview
-When you think of a board game, what is the first one that comes to mind? Monopoly, of course. Now, what if Monopoly existed on a Digilent Nexys A7-100T FPGA board? Introducing Duckopoly, a 16-space miniature Monopoly game themed around Hoboken's Stevens Institute of Technology built for 2 players with 10 ownable campus properties, Chance cards, and classic corner spaces.
+When you think of a board game, what is the first one that comes to mind? Monopoly, of course. Now, what if Monopoly existed on a Digilent Nexys A7-100T FPGA board? Introducing Duckopoly, a 16-space miniature Monopoly game themed around Hoboken's Stevens Institute of Technology, built for 2 players with 10 ownable campus properties, Chance cards, and classic corner spaces.
 
-Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a complete 2-player game engine, 20 state Moore Machine, and a real time 640x480 @ 60 Hz VGA graphics pipeline. Player 1 plays as **Attila** and Player 2 plays as **Tillie**.
+Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a complete 2-player game engine, a 20-state Moore Machine, and a real-time 640x480 @ 60 Hz VGA graphics pipeline. Player 1 plays as **Attila** and Player 2 plays as **Tillie**.
 <img width="3256" height="2319" alt="CPE 487 Final Presentation - Duckopoly" src="https://github.com/user-attachments/assets/40a22195-93b1-45d8-80d7-aa89b02cf61b" />
 
 
 ## Expected Behavior Description
 - **Players & Economy:**  2 Players (Attila and Tillie) start on **GO** with **$750**. The bank tracks a limited supply of **8 houses** and **3 hotels**.
 - **Movement:**  `BTNC` rolls two independent 2-faced dice with a 100MHz free-running counter (Moving 2-4 Spaces). Passing **GO** results in **+$50** to the player's balance. Rolling doubles earns extra rolls until the third double, after which the player is sent to **Campus Police** and pays a **$50** fine.
-- **Properties & Building:**  The board has 8 campus properties (4 color sets), 2 forms of transportation (Ferry and Lackawanna/Train). Landing on an unowned property would prompt the player with **Buy(`BTNL`)** or **Pass(`BTNR`)**. Landing on their own property would prompt the active player to **Build(`BTNL`)** or **Pass(`BTNR`)** for houses or hotel upgrades.
+- **Properties & Buildings:**  The board has 8 campus properties (4 color sets), 2 forms of transportation (Ferry and Lackawanna/Train). Landing on an unowned property would prompt the player with **Buy(`BTNL`)** or **Pass(`BTNR`)**. Landing on their own property would prompt the active player to **Build(`BTNL`)** or **Pass(`BTNR`)** for houses or hotel upgrades.
 - **Chance Cards:**  10 Stevens-themed Chance cards handle bank payout, fines, all-player fees, tile relocation, and collecting $10 from an opponent.
 - **Live Display:**  Left **480x480** region displays the Duckopoly board, player sprites (Attila/Tillie), color-coded ownership bars, and House/Hotel marker. Right **160x480** HUD (Heads-Up Display) holds the active turn banner, cash balance, dice values, remaining house/hotels, chance card text, and button prompts.
 - **Win Condition:**  If the active player cannot afford rent or a fine, their cash is set to 0 (to prevent unsigned underflow) and the game enters **Game Over (`S19`)**, displaying the winner until `BTND` restarts the match.
@@ -130,19 +130,19 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 9. Run Implementation
 10. Generate Bitstream
 12. Program the Hardware
-    * Connect the Nexys A7 100T board with the micro-usb cable
-    * Click 'Open Hardware Manager' and click 'Open Target' then 'Auto Connect'
+    * Connect the Nexys A7 100T board with the micro-USB cable
+    * Click 'Open Hardware Manager' and click 'Open Target', then 'Auto Connect'
     * Click 'Program Device'
 13. Connect VGA to HDMI adapter
-    * Plug the VGA port of the adapter to the Nexys A7 100T board
-    * Plug the USB cable to an available port on your laptop
-    * Plug in the HDMI port of the adapter with a HDMI cable to your screen of choice (monitor or TV)
-    * You should see the Duckopoly board display if setup correctly
+    * Plug the VGA port of the adapter into the Nexys A7 100T board
+    * Plug the USB cable into an available port on your laptop
+    * Plug in the HDMI port of the adapter into your screen of choice (monitor or TV)
+    * You should see the Duckopoly board display if set up correctly
 15. Verify Operation
-    * Click the buttons to see if the game operates as it should.
+    * Click the buttons `BTND` to see if the game operates as it should.
 
 **What are .mem files and why are they necessary for our project?**  
-When displaying graphics on an FPGA, the circuit can't read standard image files directly. By converting to .mem, it contains hexadecimal or binary color values for every pixel, one address after another.  
+When displaying graphics on an FPGA, the circuit can't read standard image files directly. By converting to .mem, the file contains hexadecimal or binary color values for every pixel, one address after another.  
 
 **How did we make .mem files?**   
 We first created our designs for the Duckopoly board, Tillie character, and Attila character using Canva, making sure to keep the design files are 480 by 480 pixels for the [board](https://canva.link/8jsbvm318giov4x) and 40 by 40 pixels for [Tillie and Attila](https://canva.link/njidiz8pfcy7656) with the background being #FF00FF (vivid neon pink) to ensure the background is transparent when we place the characters on the board. Then, we converted .png to .mem using [sprite_strip_to_mem created by Michael Gansler](https://github.com/ganz125/sprite_strip_to_mem/blob/main/sprite_strip_to_mem.m). 
@@ -187,32 +187,37 @@ External tools and starter code we adapted:
 
 
 ## The Code  
-* `duckopoly.sv`: The top-level file that connects all the other modules together. It lines up the VGA sync signals with the board graphics and routes the current state, active player, and Z output to the board's LEDs (led[6:0]) for easy debugging.
-* `btn_debounce.sv`: Cleans up each of the four pushbuttons (btnc, btnl, btnr, btnd) with a 20 ms wait so every physical press sends just one clean pulse into the game instead of triggering multiple times.
-* `gamefsm.sv`: Runs the 20-state game flow (S0–S19). It uses a step_en signal to pause whenever the game is waiting on a player to press a button, and sets Z = 1 only during states where someone's cash changes (S10, S11, S16, S17, S18).
-* `gamelogic.sv`: Does the math and tracks game data—player positions, cash, property owners, houses, and hotels. It also rolls the dice and picks Chance cards with fast-running counters, makes sure landing on GO doesn't pay you twice, puts 2 houses back in the bank when upgrading to a hotel, and caps balances at $0.
-* `tile_rom.sv`: Works like a lookup sheet for the board. Given a tile or Chance card ID, it outputs whether the space is a property/corner/Chance tile, its matching color partner, prices and rents, or what a Chance card does (earn, pay, go to jail, charge both players, take from the opponent, or move).
+* `duckopoly.sv`: The top-level module that connects all the other submodules. It lines up the VGA sync signals with the board graphics and routes the current state, active player, and `Z` output to the board's LEDs (`led[6:0]`) for easy debugging.
+* `btn_debounce.sv`: Instantiated 4x (`btnc`, `btnl`, `btnr`, `btnd`); 2-flip-flop synchronizer, 20 ms debounce filter (2,000,000 cycles at 100 MHz), and 1-cycle rising-edge pulse generator.
+* `gamefsm.sv`: Runs the 20-state Moore FSM. It uses a `step_en` clock-enable signal to pause whenever the game is waiting on a player to press a button, and sets `Z` = 1 only during states where someone's cash changes (`S10`, `S11`, `S16`, `S17`, `S18`).
+* `gamelogic.sv`: Stateful datapath tracking player tiles, 12-bit cash, ownership/building level, bank supply of houses (8) / hotels (3), 100 MHz counter for RNG (two 1-2 dice + 10 Chance cards), and FSM input mux (Player choice: `X`).
+* `tile_rom.sv`: Pure combinational lookup table storing all 16 tile flags, purchase/house/hotel prices, rent tiers, partner pairs, and 10 Stevens Chance cards.
 * `vga_controller.sv`: Handles the timing for the 640×480 screen (~60 Hz) and keeps track of which (x, y) pixel is currently being drawn. It steps pixels every 4 clock cycles (25 MHz) so the whole project stays on the single 100 MHz clock.
-* `board.sv`: Creates the visual graphics for the game. On the left 480×480 side, it loads the board and Attila/Tillie .mem images from memory, strips out the pink background around the sprites, and layers on player owner bars and house/hotel markers. On the right 160×480 side, it builds the HUD (turn banner, prompts, cash totals, dice, house/hotel supply, Chance card readout, and controls legend) using a built-in pixel font.
+* `board.sv`: Creates the visual graphics for the game. On the left 480×480 side, it loads the board and Attila/Tillie `.mem` images from memory, strips out the pink background around the sprites, and layers on player owner bars and house/hotel markers. On the right 160×480 side, it builds the HUD (turn banner, prompts, cash totals, dice, house/hotel supply, Chance card readout, and controls legend) using a built-in pixel font.
+* `duckopoly.xdc`: Maps all 27 top-level ports to the physical Nexys A7-100T `LVCMOS33` pins.
 
 ## Process Summary
 
 * **Split into modules on one clock:** We separated the FSM, game logic, board/Chance data, button debouncing, and VGA rendering into their own `.sv` files and connected them in `duckopoly.sv` on the single 100 MHz clock.
 * **Timeline:**
-  * Week 1: Planned board rules, 16-space map, and FSM diagram (`S0`–`S19`)
-  * Week 2: Built `gamefsm.sv`, `tile_rom.sv`, `gamelogic.sv`, and `btn_debounce.sv`
-  * Week 3: Designed the Canva board and Attila/Tillie sprites, converted them to `.mem`, and built `vga_controller.sv` + `board.sv`
+  * Week 1: Planned board rules and 16-space map
+  * Week 2: Designed the Canva board and Attila/Tillie sprites, converted them to `.mem`, and built `vga_controller.sv` + `board.sv`
+  * Week 3: Designed the FSM diagram (`S0`–`S19`), built `gamefsm.sv`, `tile_rom.sv`, `gamelogic.sv`, `btn_debounce.sv`, and continued work on `board.sv`
   * Week 4: Hooked everything up on the Nexys A7-100T, tested gameplay, and finished the demo/README
 * **Difficulties & Fixes:**
   * **Screen shift from memory read timing:** Reading the board `.mem` image takes one clock cycle, which threw off alignment—we fixed it by delaying `hsync` and `vsync` by one cycle in `duckopoly.sv`.
   * **Pink outlines around sprites:** Exporting the sprites from Canva left slightly off-magenta edge pixels around Attila and Tillie, so we expanded the transparency check in `board.sv` to ignore those extra pink halo values too.
   * **Cash & GO edge cases:** Made sure landing directly on GO didn't pay `$50` twice, returned 2 houses to the bank when upgrading to a hotel, and capped balances at `$0` so unsigned numbers couldn't wrap around.
-* **Debugging with LEDs:** Wired the current state, turn, and `Z` output to `led[6:0]` so we could check FSM transitions directly on the board while playing.
+  * **Doubles skipping property & house purchases**: During initial testing, when players rolled doubles and landed on unowned property, the game skipped the prompt to buy the property or place houses and went into the extra turn; this was fixed by adding registers for extra turns to the sequential datapath in `gamelogic.sv` (`extra_roll` & `doubles_cnt`). Now, for the 1st and 2nd doubles, the game properly resolves the property prompt/state before granting the extra roll. Additionally, with `doubles_cnt`, a third consecutive double sends the player to Campus Police.
+* **Debugging with LEDs:** `led[4:0]` (right to left on the Nexys A7-100T) are mapped to the 20-state FSM (`S0` - `S19`) in 5-bit binary; `led[5]` indicates which player's turn it is (0 [off] indicates player 1, and  1 [on] indicates player 2), and `led[6]` displays the Moore output Z (`1` during balance-changing states).
+
+  
 
 ## Contributions
-* **Andy Lian:** FSMD structure, HUD (`board.sv`), and `gamefsm.sv`
-* **Jeffrey Ober:** Full 20-state FSM diagram and game logic (`gamelogic.sv` / `tile_rom.sv`)
-* **Jerson Yang:** Board and sprite artwork (`.mem` assets) and `board.sv`
+* **Andy Lian:** `gamelogic.sv`, `gamefsm.sv`, `tile_rom.sv`, `btn_debounce.sv`
+* **Jeffrey Ober:** 20-state Moore FSM planning, Game Rules and Pricing (`Duckopoly.xlsx`), State Flow Design, and `gamefsm.sv`
+* **Jerson Yang:** Board and sprite artwork (`.mem` assets), `board.sv`, and `vga_controller.sv`
+* **All:** Top Level (`duckopoly.sv` & `duckopoly.xdc`)
 
 ## GenAI Disclosure
-We used generative AI to help review our code structure, troubleshoot issues during development, and format/simplify sections of this `README.md`. All code integration, hardware testing, artwork, and final write-up edits were done and verified by our team.
+We had generative AI assist in speeding up repetitive character and text mapping for the HUD in `board.sv`, reviewing our code structure, troubleshooting bugs during development, and formatting sections of this `README.md`. All code integration, hardware testing, artwork, and final write-up edits were done and verified by our team.
