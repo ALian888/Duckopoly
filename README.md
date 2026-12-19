@@ -14,7 +14,7 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
 ## Expected Behavior Description
 - **Players & Economy:**  2 Players (Attila and Tillie) start on **GO** with **$750**. The bank tracks a limited supply of **8 houses** and **3 hotels**.
 - **Movement:**  `BTNC` rolls two independent 2-faced dice with a 100 MHz free-running counter (Moving 2-4 Spaces). Passing **GO** results in **+$50** to the player's balance. Rolling doubles earns extra rolls until the third double, after which the player is sent to **Campus Police** and pays a **$50** fine.
-- **Properties & Buildings:**  The board has 8 campus properties (4 color sets) and 2 forms of transportation (Ferry and Lackawanna/Train). Landing on an unowned property would prompt the player with **Buy(`BTNL`)** or **Pass(`BTNR`)**. Landing on their own property prompts the active player to **Build(`BTNL`)** or **Pass(`BTNR`)** for houses or hotel upgrades.
+- **Properties & Buildings:**  The board has 8 campus properties (4 color sets) and 2 forms of transportation (Ferry and Lackawanna/Train). Landing on an unowned property prompts the player with **Buy(`BTNL`)** or **Pass(`BTNR`)**. Landing on their own property prompts the active player to **Build(`BTNL`)** or **Pass(`BTNR`)** for houses or hotel upgrades.
 - **Chance Cards:**  10 Stevens-themed Chance cards handle bank payouts, fines, all-player fees, tile relocation, and collecting $10 from an opponent.
 - **Live Display:**  Left **480x480** region displays the Duckopoly board, player sprites (Attila/Tillie), color-coded ownership bars, and House/Hotel markers. Right **160x480** HUD (Heads-Up Display) holds the active turn banner, cash balance, dice values, remaining houses/hotels, chance card text, and button prompts.
 - **Win Condition:**  If the active player cannot afford rent or a fine, their cash is set to 0 (to prevent unsigned underflow) and the game enters **Game Over (`S19`)**, displaying the winner until `BTND` restarts the match.
@@ -141,7 +141,7 @@ Implemented in SystemVerilog on a single 100 MHz clock domain, Duckopoly runs a 
     * Plug in the HDMI port of the adapter into your screen of choice (monitor or TV)
     * You should see the Duckopoly board display if set up correctly
 15. Verify Operation
-    * Click the buttons `BTND` to see if the game operates as it should.
+    * Click the `BTND` button to see if the game operates as it should.
 
 **What are .mem files and why are they necessary for our project?**  
 When displaying graphics on an FPGA, the circuit can't read standard image files directly. By converting to .mem, the file contains hexadecimal or binary color values for every pixel, one address after another.  
